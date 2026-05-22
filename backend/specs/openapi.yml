@@ -1,0 +1,839 @@
+openapi: 3.1.0
+info:
+  title: Transactions API
+  description: Transactions API for the Web Engineering project.
+  version: 1.2.0
+paths:
+  /api/transactions/:
+    get:
+      tags:
+      - Transactions
+      summary: All transactions.
+      description: Gets a list of all transactions.
+      operationId: get_transactions_api_transactions__get
+      parameters:
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The year for which to retrieve data.
+          title: Year
+        description: The year for which to retrieve data.
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The month for which to retrieve data.
+          title: Month
+        description: The month for which to retrieve data.
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: The US state abbreviation to filter transactions.
+          title: State
+        description: The US state abbreviation to filter transactions.
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+          description: The city to filter transactions.
+          title: City
+        description: The city to filter transactions.
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The page number to return.
+          default: 0
+          title: Page
+        description: The page number to return.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The maximum number of items to return in the response.
+          default: 25
+          title: Limit
+        description: The maximum number of items to return in the response.
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The number of items to skip before starting to collect the result set.
+          default: 0
+          title: Offset
+        description: The number of items to skip before starting to collect the result set.
+      - name: format
+        in: query
+        required: true
+        schema:
+          allOf:
+          - $ref: '#/components/schemas/Format'
+          default: json
+        description: The format in which to return the response data.
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/TransactionWithMerchantResponse'
+                type: array
+                title: Response Get Transactions Api Transactions  Get
+            text/csv:
+              schema:
+                type: string
+                format: binary
+                title: Response Get Transactions Api Transactions  Get CSV
+              example: "id,date,client_id,card_id,amount,use_chip,merchant_id,errors,merchant_city,merchant_state,zip_code,mcc,online\n15471192,2015-01-01T00:01:00,316,2038,69.55,Chip Transaction,79360,,Giddings,TX,78942,5411,False"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Transactions
+      summary: Create a new transaction.
+      description: Creates a new transaction with the provided details.
+      operationId: create_transaction_api_transactions__post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+        required: true
+      responses:
+        "201":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/transactions/{id}:
+    get:
+      tags:
+      - Transactions
+      summary: Transaction by ID.
+      description: Gets the details of a specific transaction by its ID.
+      operationId: get_transaction_api_transactions__id__get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id
+      - name: format
+        in: query
+        required: true
+        schema:
+          allOf:
+          - $ref: '#/components/schemas/Format'
+          default: json
+        description: The format in which to return the response data.
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionWithMerchantResponse'
+            text/csv:
+              schema:
+                type: string
+                format: binary
+                title: Response Get Transaction By ID CSV
+              example: "id,date,client_id,card_id,amount,use_chip,merchant_id,errors,merchant_city,merchant_state,zip_code,mcc,online\n15471192,2015-01-01T00:01:00,316,2038,69.55,Chip Transaction,79360,,Giddings,TX,78942,5411,False"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - Transactions
+      summary: Partially update a transaction.
+      description: Partially updates the details of a specific transaction by its ID.
+      operationId: update_transaction_api_transactions__id__patch
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionUpdate'
+        required: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Transactions
+      summary: Delete a transaction by ID.
+      description: Deletes a specific transaction by its ID.
+      operationId: delete_transaction_api_transactions__id__delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Id
+      responses:
+        "204":
+          description: Successful Response
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/clients/{client_id}/transactions/:
+    get:
+      tags:
+      - Clients
+      summary: Transactions for a client.
+      description: Gets a list of transactions for a specific client.
+      operationId: get_client_transactions_api_clients__client_id__transactions__get
+      parameters:
+      - name: client_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Client Id
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The year for which to retrieve data.
+          title: Year
+        description: The year for which to retrieve data.
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The month for which to retrieve data.
+          title: Month
+        description: The month for which to retrieve data.
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The page number to return.
+          default: 0
+          title: Page
+        description: The page number to return.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The maximum number of items to return in the response.
+          default: 25
+          title: Limit
+        description: The maximum number of items to return in the response.
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The number of items to skip before starting to collect the result set.
+          default: 0
+          title: Offset
+        description: The number of items to skip before starting to collect the result set.
+      - name: format
+        in: query
+        required: true
+        schema:
+          allOf:
+          - $ref: '#/components/schemas/Format'
+          default: json
+        description: The format in which to return the response data.
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/TransactionWithMerchantResponse'
+                type: array
+                title: Response Get Client Transactions Api Clients  Client Id  Transactions  Get
+            text/csv:
+              schema:
+                type: string
+                format: binary
+                title: Response Get Client Transactions CSV
+              example: "id,date,client_id,card_id,amount,use_chip,merchant_id,errors,merchant_city,merchant_state,zip_code,mcc,online\n15471192,2015-01-01T00:01:00,316,2038,69.55,Chip Transaction,79360,,Giddings,TX,78942,5411,False"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Clients
+      summary: Delete transactions for a client.
+      description: Deletes all transactions for a specific client.
+      operationId: delete_client_transactions_api_clients__client_id__transactions__delete
+      parameters:
+      - name: client_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Client Id
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The year for which to delete data.
+          title: Year
+        description: The year for which to delete data.
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: The month for which to delete data.
+          title: Month
+        description: The month for which to delete data.
+      responses:
+        "204":
+          description: Successful Response
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/transactions/stats/averages/:
+    get:
+      tags:
+      - Transactions
+      summary: Average amount per processed transaction in a city per month and year, excluding online transactions.
+      description: Gets the average amount per processed transaction in a given city per month and year, excluding online transactions.
+      operationId: get_average_transactions_api_transactions_averages__get
+      parameters:
+      - name: city
+        in: query
+        required: true
+        schema:
+          type: string
+          title: City
+      - name: year
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: Year
+      - name: month
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: Month
+      - name: format
+        in: query
+        required: true
+        schema:
+          allOf:
+          - $ref: '#/components/schemas/Format'
+          default: json
+        description: The format in which to return the response data.
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionAverageResponse'
+            text/csv:
+              schema:
+                type: string
+                format: binary
+                title: Response Get Average Transactions CSV
+              example: "merchant_city,year,month,average_amount\nMesa,2016,1,35.37304482701948"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/transactions/stats/totals/:
+    get:
+      tags:
+      - Transactions
+      summary: Total amount in process transactions per day for a given state and month.
+      description: Gets the total amount in process transactions per day at a given US state and for a given calendar month returned in batches.
+      operationId: get_total_transactions_api_transactions_totals__get
+      parameters:
+      - name: state
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 2
+          title: State
+      - name: month
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: Month
+      - name: format
+        in: query
+        required: true
+        schema:
+          allOf:
+          - $ref: '#/components/schemas/Format'
+          default: json
+        description: The format in which to return the response data.
+      - name: batch_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 10
+          title: Batch Size
+        description: The number of items to return per batch.
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/TransactionTotalResponse'
+                type: array
+                title: Response Get Total Transactions Api Transactions Totals  Get
+            text/csv:
+              schema:
+                type: string
+                format: binary
+                title: Response Get Total Transactions CSV
+              example: "date,total_amount\n2015-01-01,69224.94"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/transactions/stats/extremes/:
+    get:
+      tags:
+      - Transactions
+      summary: Top or bottom N transactions.
+      description: Gets the top or bottom N transactions for a specific year or for the previous M years.
+      operationId: get_extreme_transactions_api_transactions_extremes__get
+      parameters:
+      - name: type
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Type
+      - name: n
+        in: query
+        required: true
+        schema:
+          type: integer
+          title: N
+      - name: year
+        in: query
+        required: false
+        schema:
+          type: integer
+          title: Year
+      - name: m_years
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: M Years
+      - name: format
+        in: query
+        required: true
+        schema:
+          allOf:
+          - $ref: '#/components/schemas/Format'
+          default: json
+        description: The format in which to return the response data.
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/TransactionWithMerchantResponse'
+                type: array
+                title: Response Get Extreme Transactions Api Transactions Extremes  Get
+            text/csv:
+              schema:
+                type: string
+                format: binary
+                title: Response Get Extreme Transactions CSV
+              example: "id,date,client_id,card_id,amount,use_chip,merchant_id,errors,merchant_city,merchant_state,zip_code,mcc,online\n17165833,2015-12-30T12:22:00,1259,2006,4645.71,Chip Transaction,85983,,Wilton,CT,6897,5932,False"
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    Format:
+      enum:
+      - json
+      - csv
+      type: string
+      description: An enumeration.
+      title: Format
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    MerchantCreate:
+      properties:
+        merchant_city:
+          type: string
+          title: Merchant City
+          description: The city of the merchant.
+        merchant_state:
+          type: string
+          title: Merchant State
+          description: The state of the merchant.
+        zip_code:
+          type: integer
+          title: Zip Code
+          description: The ZIP code of the merchant.
+        mcc:
+          type: integer
+          title: Mcc
+          description: The merchant category code.
+        online:
+          type: boolean
+          title: Online
+          description: Whether the merchant operates online.
+      type: object
+      required:
+      - mcc
+      - online
+      title: MerchantCreate
+      description: Class for merchant creation schema.
+    MerchantResponse:
+      properties:
+        merchant_id:
+          type: integer
+          title: Merchant Id
+          description: The unique identifier of the merchant.
+          examples:
+          - 79360
+        merchant_city:
+          type: string
+          nullable: true
+          title: Merchant City
+          description: The city where the merchant is located.
+          examples:
+          - "Giddings"
+        merchant_state:
+          type: string
+          nullable: true
+          minLength: 2
+          maxLength: 2
+          title: Merchant State
+          description: The state where the merchant is located.
+          examples:
+          - "TX"
+        zip_code:
+          type: integer
+          nullable: true
+          title: Zip Code
+          description: The ZIP code of the merchant's location.
+          examples:
+          - 78942
+        mcc:
+          type: integer
+          title: Mcc
+          description: The Merchant Category Code (MCC) of the merchant.
+          examples:
+          - 5411
+        online:
+          type: boolean
+          title: Online
+          description: Indicates whether the merchant operates online.
+          examples:
+          - false
+      type: object
+      required:
+      - merchant_id
+      - mcc
+      - online
+      title: MerchantResponse
+      description: Class for merchant response schema.
+    TransactionAverageResponse:
+      properties:
+        merchant_city:
+          type: string
+          title: Merchant City
+          description: The city for which the average is calculated.
+          examples:
+          - "Mesa"
+        year:
+          type: integer
+          title: Year
+          description: The year for which the average is calculated.
+          examples:
+          - 2016
+        month:
+          type: integer
+          title: Month
+          description: The month for which the average is calculated.
+          examples:
+          - 1
+        average_amount:
+          type: number
+          title: Average Amount
+          description: The average transaction amount.
+          default: 0.0
+          examples:
+          - 35.37304482701948
+      type: object
+      required:
+      - merchant_city
+      - year
+      - month
+      title: TransactionAverageResponse
+      description: Class for transaction average response schema.
+    TransactionCreate:
+      properties:
+        client_id:
+          type: integer
+          title: Client Id
+        card_id:
+          type: integer
+          title: Card Id
+        amount:
+          type: number
+          title: Amount
+        use_chip:
+          $ref: '#/components/schemas/UseChip'
+        merchant_id:
+          type: integer
+          title: Merchant Id
+        errors:
+          type: array
+          items:
+            type: string
+          title: Errors
+          description: The list of errors associated with the transaction.
+      type: object
+      required:
+      - client_id
+      - card_id
+      - amount
+      - use_chip
+      - merchant_id
+      title: TransactionCreate
+      description: Class for transaction creation schema.
+    TransactionResponse:
+      properties:
+        id:
+          type: integer
+          title: Id
+          description: The unique identifier of the transaction.
+          examples:
+          - 15471192
+        date:
+          type: string
+          format: date-time
+          title: Date
+          description: The date and time when the transaction occurred.
+          examples:
+          - "2015-01-01T00:01:00"
+        client_id:
+          type: integer
+          title: Client Id
+          description: The ID of the client associated with this transaction.
+          examples:
+          - 316
+        card_id:
+          type: integer
+          title: Card Id
+          description: The ID of the card used in this transaction.
+          examples:
+          - 2038
+        amount:
+          type: number
+          title: Amount
+          description: The amount of the transaction.
+          examples:
+          - 69.55
+        use_chip:
+          $ref: '#/components/schemas/UseChip'
+        merchant_id:
+          type: integer
+          title: Merchant Id
+          description: The ID of the merchant associated with this transaction.
+          examples:
+          - 79360
+        errors:
+          type: array
+          items:
+            type: string
+          title: Errors
+          description: The list of errors associated with the transaction.
+          examples:
+          - [""]
+      type: object
+      required:
+      - id
+      - date
+      - client_id
+      - card_id
+      - amount
+      - use_chip
+      - merchant_id
+      title: TransactionResponse
+      description: Class for transaction response schema.
+    TransactionTotalResponse:
+      properties:
+        date:
+          type: string
+          title: Date
+          description: The date of the transactions.
+          examples:
+          - '2015-01-01'
+        total_amount:
+          type: number
+          title: Total Amount
+          description: The total amount for the date.
+          default: 0.0
+          examples:
+          - 69224.94
+      type: object
+      required:
+      - date
+      title: TransactionTotalResponse
+      description: Class for transaction total schema.
+    TransactionUpdate:
+      properties:
+        client_id:
+          type: integer
+          title: Client Id
+          description: The client ID.
+        card_id:
+          type: integer
+          title: Card Id
+          description: The card ID.
+        amount:
+          type: number
+          title: Amount
+          description: The transaction amount.
+        use_chip:
+          $ref: '#/components/schemas/UseChip'
+        merchant_id:
+          type: integer
+          title: Merchant Id
+          description: The merchant ID.
+        errors:
+          type: array
+          items:
+            type: string
+          title: Errors
+          description: The list of errors associated with the transaction.
+      type: object
+      title: TransactionUpdate
+      description: Class for transaction update schema.
+    TransactionWithMerchantResponse:
+      properties:
+        transaction:
+          $ref: '#/components/schemas/TransactionResponse'
+          description: The transaction details.
+        merchant:
+          $ref: '#/components/schemas/MerchantResponse'
+          description: The associated merchant details to the transaction.
+      type: object
+      required:
+      - transaction
+      - merchant
+      title: TransactionWithMerchantResponse
+      description: Class for transaction with merchant response schema.
+    UseChip:
+      enum:
+      - Online Transaction
+      - Swipe Transaction
+      - Chip Transaction
+      type: string
+      description: An enumeration.
+      title: UseChip
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError

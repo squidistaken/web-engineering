@@ -1,0 +1,16 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Project for Web Engineering"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "argparse>=1.4.0",
+    "black>=25.11.0",
+    "fastapi[standard]>=0.122.1",
+    "kagglehub>=0.3.13",
+    "pandas>=2.3.3",
+    "typing>=3.10.0.0",
+    "uv>=0.9.13",
+    "uvicorn>=0.38.0",
+]
